@@ -1,0 +1,18 @@
+{
+  "repository": "example-org/sample-service",
+  "number": 18,
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "mergeable": null,
+  "changedFiles": ["docs/behavior.md"],
+  "checks": [],
+  "review": {
+    "required": true,
+    "posted": false,
+    "resolutionRecorded": false,
+    "unresolvedMustCount": 0
+  },
+  "humanDecisionRequired": true,
+  "humanDecisionReason": "The requested behavior has two incompatible interpretations."
+}

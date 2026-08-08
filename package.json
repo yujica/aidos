@@ -1,0 +1,22 @@
+{
+  "name": "aidos-development-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Human-governed orchestration primitives for AI-assisted software development.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(({rmSync}) => rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js && node --test scripts/*.test.mjs",
+    "scan": "node scripts/scan-publication.mjs . --denylist config/publication-denylist.txt",
+    "verify": "npm run test && npm run scan",
+    "report": "npm run build --silent && node dist/src/cli.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  },
+  "license": "Apache-2.0"
+}

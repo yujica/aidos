@@ -1,0 +1,29 @@
+{
+  "repository": "example-org/sample-service",
+  "number": 17,
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "mergeable": true,
+  "headSha": "example-head",
+  "changedFiles": [
+    "src/example.ts",
+    "tests/example.test.ts"
+  ],
+  "checks": [
+    {
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "required": true
+    }
+  ],
+  "review": {
+    "required": true,
+    "posted": true,
+    "resolutionRecorded": true,
+    "unresolvedMustCount": 0,
+    "acceptedShouldPendingCount": 0,
+    "reReviewRequired": false
+  }
+}

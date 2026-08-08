@@ -1,0 +1,7 @@
+# Literal, case-insensitive entries used by the publication scanner.
+# Keep source-specific values in a separate uncommitted file and pass it
+# with an additional --denylist argument during the private release review.
+PRIVATE_ORG_NAME
+PRIVATE_REPOSITORY_NAME
+PRIVATE_PRODUCT_NAME
+INTERNAL_ONLY
