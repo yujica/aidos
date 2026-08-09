@@ -14,12 +14,16 @@ The architecture reflects general lessons from repeated AI-assisted development 
 
 ## Licensing and release authority status
 
-**BLOCKED — human licensing/provenance decision required.**
+The public repository maintainer uses the stable public identity **yujica**.
+For the included AIDOS material, yujica is the stated copyright holder and
+Apache-2.0 licensor, to the extent yujica holds the relevant publication rights.
 
-The repository does not contain explicit, human-approved evidence identifying
-the copyright holder or Apache-2.0 licensor, nor explicit human authorization to
-release this work under Apache-2.0. Repository ownership, usernames, commit
-authorship, the generic `NOTICE`, and the presence of `LICENSE` are not treated
-as that evidence. Keep the repository private and any publication-safety pull
-request in Draft until an authorized human records the licensing and provenance
-decision.
+The maintainer has explicitly authorized release of the included AIDOS material
+under the Apache License, Version 2.0, within that scope of publication rights.
+AIDOS and its originating development are personal development independent of
+the maintainer's employer.
+
+This record is an explicit authorization for this distribution; it is not a
+legal audit or a statement that no third-party rights exist. Repository
+ownership, usernames, commit authorship, the `NOTICE`, and the presence of
+`LICENSE` are not themselves ownership evidence.

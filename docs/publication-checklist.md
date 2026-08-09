@@ -26,7 +26,7 @@ This checklist is mandatory before copying this directory into a public reposito
 - [ ] Confirm no screenshot, attachment, sample data, or operational log was copied.
 - [ ] Confirm public claims are supported by public evidence.
 - [ ] Confirm the license applies to every included file.
-- [ ] Obtain explicit human-approved evidence identifying the copyright holder or authorized licensor and Apache-2.0 release authority; do not infer it from repository metadata, usernames, commit authors, `NOTICE`, or `LICENSE`.
+- [x] Explicit human authorization is recorded for the included AIDOS material: `yujica` is the stated copyright holder and Apache-2.0 licensor, to the extent the maintainer holds the relevant publication rights. See `NOTICE` and `docs/provenance.md`. This authorization is not a legal audit or an assertion that no third-party rights exist.
 
 ## Independent review
 
