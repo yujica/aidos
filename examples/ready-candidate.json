@@ -10,6 +10,7 @@
     "src/example.ts",
     "tests/example.test.ts"
   ],
+  "checksComplete": true,
   "checks": [
     {
       "name": "verify",
@@ -21,6 +22,7 @@
   "review": {
     "required": true,
     "posted": true,
+    "reviewedHeadSha": "example-head",
     "resolutionRecorded": true,
     "unresolvedMustCount": 0,
     "acceptedShouldPendingCount": 0,

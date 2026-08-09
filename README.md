@@ -42,7 +42,7 @@ Human approval gate for merge or other consequential action
 Requirements: Node.js 20 or newer.
 
 ```bash
-npm install
+npm ci
 npm run verify
 npm run report -- examples/ready-candidate.json
 ```
@@ -79,6 +79,11 @@ AIDOS does not:
 4. Unstable facts are refreshed before state-changing actions.
 5. Consequential operations stop at a named human approval gate.
 6. Read-only observation and write authority are separate capabilities.
+
+Readiness additionally requires an explicitly complete check snapshot. Required
+checks pass only with `status: "completed"` and `conclusion: "success"`;
+`skipped` and `neutral` are fail-closed for required checks. When review is
+required, `review.reviewedHeadSha` must exactly match the current `headSha`.
 
 ## License
 

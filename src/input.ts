@@ -69,6 +69,16 @@ function parseCheck(value: unknown, index: number): CheckSnapshot {
     check.conclusion = value.conclusion as CheckConclusion;
   }
 
+  if (check.status === 'completed') {
+    if (check.conclusion === undefined || check.conclusion === null) {
+      throw new Error(
+        `${field}.conclusion must be a supported terminal conclusion when status is completed.`,
+      );
+    }
+  } else if (check.conclusion !== undefined && check.conclusion !== null) {
+    throw new Error(`${field} cannot have a terminal conclusion before status is completed.`);
+  }
+
   if (value.required !== undefined) {
     check.required = requireBoolean(value.required, `${field}.required`);
   }
@@ -89,6 +99,13 @@ function parseReview(value: unknown): ReviewSnapshot {
     ),
   };
 
+  if (value.reviewedHeadSha !== undefined) {
+    review.reviewedHeadSha = requireNonEmptyString(
+      value.reviewedHeadSha,
+      'review.reviewedHeadSha',
+    );
+  }
+
   if (value.acceptedShouldPendingCount !== undefined) {
     review.acceptedShouldPendingCount = requireNonNegativeInteger(
       value.acceptedShouldPendingCount,
@@ -100,6 +117,19 @@ function parseReview(value: unknown): ReviewSnapshot {
       value.reReviewRequired,
       'review.reReviewRequired',
     );
+  }
+
+  if (!review.posted) {
+    if (review.reviewedHeadSha !== undefined) {
+      throw new Error('review.reviewedHeadSha requires review.posted=true.');
+    }
+    if (review.resolutionRecorded) {
+      throw new Error('review.resolutionRecorded requires review.posted=true.');
+    }
+    if (review.unresolvedMustCount > 0
+      || (review.acceptedShouldPendingCount ?? 0) > 0) {
+      throw new Error('review finding counts require review.posted=true.');
+    }
   }
 
   return review;
@@ -128,9 +158,17 @@ export function parseSnapshot(raw: string): PullRequestSnapshot {
     draft: requireBoolean(value.draft, 'draft'),
     merged: requireBoolean(value.merged, 'merged'),
     mergeable: value.mergeable,
+    checksComplete: requireBoolean(value.checksComplete, 'checksComplete'),
     checks: value.checks.map(parseCheck),
     review: parseReview(value.review),
   };
+
+  if (snapshot.merged && snapshot.state === 'open') {
+    throw new Error('merged=true contradicts state=open.');
+  }
+  if (snapshot.merged && snapshot.draft) {
+    throw new Error('merged=true contradicts draft=true.');
+  }
 
   if (value.headSha !== undefined) {
     snapshot.headSha = requireNonEmptyString(value.headSha, 'headSha');

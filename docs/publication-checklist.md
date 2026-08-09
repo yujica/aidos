@@ -26,12 +26,13 @@ This checklist is mandatory before copying this directory into a public reposito
 - [ ] Confirm no screenshot, attachment, sample data, or operational log was copied.
 - [ ] Confirm public claims are supported by public evidence.
 - [ ] Confirm the license applies to every included file.
+- [ ] Obtain explicit human-approved evidence identifying the copyright holder or authorized licensor and Apache-2.0 release authority; do not infer it from repository metadata, usernames, commit authors, `NOTICE`, or `LICENSE`.
 
 ## Independent review
 
 - [ ] An independent reviewer examines privacy, provenance, licensing, and security.
 - [ ] All blocking findings are resolved and re-reviewed.
-- [ ] The reviewed commit is exactly the commit selected for publication.
+- [ ] The review records `reviewedHeadSha`, and it exactly matches the commit selected for publication.
 
 ## Public release gate
 
