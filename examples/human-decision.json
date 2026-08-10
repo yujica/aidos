@@ -6,6 +6,7 @@
   "merged": false,
   "mergeable": null,
   "changedFiles": ["docs/behavior.md"],
+  "checksComplete": false,
   "checks": [],
   "review": {
     "required": true,

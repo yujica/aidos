@@ -26,6 +26,16 @@ This invariant reduces duplicate work, conflicting patches, and ambiguous accoun
 
 Model quality does not grant permission. Every actor receives an explicit capability set. A strong model with read-only authority remains read-only.
 
+## Licensing and publication authority
+
+The public repository maintainer, using the public identity `yujica`, is the
+stated copyright holder and Apache-2.0 licensor for included AIDOS material, to
+the extent the maintainer holds the relevant publication rights. The maintainer
+has explicitly authorized this Apache-2.0 release within that scope. AIDOS and
+its originating development are personal development independent of the
+maintainer's employer. This authorization does not represent a legal audit or
+assert that no third-party rights exist.
+
 Typical human approval gates include:
 
 - merge to a protected branch;

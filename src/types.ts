@@ -8,6 +8,8 @@ export type DispatcherState =
   | 'ready_candidate'
   | 'waiting_human_merge'
   | 'merged'
+  | 'closed_unmerged'
+  | 'invalid_snapshot'
   | 'blocked_human_decision';
 
 export type CheckStatus = 'queued' | 'in_progress' | 'completed' | 'unknown';
@@ -32,6 +34,7 @@ export interface CheckSnapshot {
 export interface ReviewSnapshot {
   required: boolean;
   posted: boolean;
+  reviewedHeadSha?: string;
   resolutionRecorded: boolean;
   unresolvedMustCount: number;
   acceptedShouldPendingCount?: number;
@@ -47,6 +50,7 @@ export interface PullRequestSnapshot {
   mergeable: boolean | null;
   headSha?: string;
   changedFiles?: string[];
+  checksComplete: boolean;
   checks: CheckSnapshot[];
   review: ReviewSnapshot;
   humanDecisionRequired?: boolean;

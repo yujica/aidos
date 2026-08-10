@@ -26,8 +26,8 @@ The shared workspace should hold:
 
 - task contract: goal, scope, acceptance criteria, stop conditions;
 - implementation identity: owner, branch, pull request, current head;
-- validation: required checks and their terminal results;
-- review: findings, severity, resolution, and re-review status;
+- validation: the explicit completeness of the check set, required checks, and their terminal results;
+- review: findings, severity, resolution, re-review status, and the exact reviewed head;
 - authority: any unresolved human decision or consequential approval gate;
 - completion evidence: merge, post-merge checks, and remaining work.
 
@@ -46,25 +46,53 @@ Chat transcripts can assist an active session, but they are not a durable source
 | `ready_candidate` | Evidence appears sufficient while the pull request remains draft. | Run a freshness check and apply the readiness policy. |
 | `waiting_human_merge` | The pull request is ready and mergeable. | Stop at explicit human merge approval. |
 | `merged` | Merge is observed. | Verify post-merge state without automatic cleanup. |
+| `closed_unmerged` | The pull request is closed without a merge. | Keep it unready unless a human explicitly reopens or replaces it. |
+| `invalid_snapshot` | Evidence is malformed or internally contradictory. | Reject it and refresh authoritative state. |
 | `blocked_human_decision` | A product, scope, schema, migration, or risk decision is unresolved. | Stop and request the exact decision. |
 
 ## Precedence
 
 Classification follows safety-first precedence:
 
-1. unresolved human decision;
-2. merged state;
-3. failed required checks;
-4. non-terminal checks;
-5. unresolved accepted findings;
-6. required re-review;
-7. missing review resolution;
-8. missing review;
-9. human merge gate;
-10. readiness candidate;
-11. initial draft state.
+1. invalid or contradictory snapshot;
+2. unresolved human decision;
+3. merged state;
+4. closed-unmerged state;
+5. known failed required checks;
+6. incomplete check evidence;
+7. non-terminal checks;
+8. missing or stale exact-head review binding;
+9. unresolved accepted findings;
+10. required re-review;
+11. missing review resolution;
+12. missing review;
+13. human merge gate;
+14. readiness candidate;
+15. initial draft state.
 
 This order prevents a superficially green pull request from bypassing a higher-priority blocker.
+
+## Check evidence contract
+
+`checksComplete` states whether the supplied array is the complete observed check
+set. An empty array means zero required checks only when `checksComplete` is
+`true`. Missing, false, or incomplete evidence cannot reach readiness or the
+human merge gate. A known required failure remains blocking even if completeness
+is false.
+
+Non-terminal checks (`queued`, `in_progress`, or `unknown`) may omit their
+conclusion or use `null`, but cannot carry a terminal conclusion. A completed
+check must carry one supported conclusion. Required checks pass only with
+`success`; `failure`, `cancelled`, `timed_out`, `action_required`, `skipped`, and
+`neutral` all fail closed. Optional checks do not satisfy or fail the required
+check gate.
+
+## Exact-head review contract
+
+When review is required, a posted review is evidence only when both `headSha` and
+`review.reviewedHeadSha` are present and equal. Missing or stale binding returns
+to `waiting_review`. A reviewed head, resolution, or non-zero finding count
+without a posted review is contradictory input.
 
 ## Freshness contract
 

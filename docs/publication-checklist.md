@@ -26,12 +26,13 @@ This checklist is mandatory before copying this directory into a public reposito
 - [ ] Confirm no screenshot, attachment, sample data, or operational log was copied.
 - [ ] Confirm public claims are supported by public evidence.
 - [ ] Confirm the license applies to every included file.
+- [x] Explicit human authorization is recorded for the included AIDOS material: `yujica` is the stated copyright holder and Apache-2.0 licensor, to the extent the maintainer holds the relevant publication rights. See `NOTICE` and `docs/provenance.md`. This authorization is not a legal audit or an assertion that no third-party rights exist.
 
 ## Independent review
 
 - [ ] An independent reviewer examines privacy, provenance, licensing, and security.
 - [ ] All blocking findings are resolved and re-reviewed.
-- [ ] The reviewed commit is exactly the commit selected for publication.
+- [ ] The review records `reviewedHeadSha`, and it exactly matches the commit selected for publication.
 
 ## Public release gate
 
