@@ -10,11 +10,19 @@ export interface NonProgressEvidence {
 export interface NonProgressAssessment {
   decision: NonProgressDecision;
   reasons: string[];
+  nonProgressStopTriggered: boolean;
+  continuationPermitted: boolean;
   scopeAndAuthorityUnchanged: true;
 }
 
 export function assessNonProgress(evidence: NonProgressEvidence): NonProgressAssessment {
   const reasons: string[] = [];
+  const contradictoryEvidence =
+    (evidence.investigationBeyondTaskContract && evidence.taskRemainsBounded)
+    || (!evidence.investigationBeyondTaskContract && !evidence.taskRemainsBounded);
+  const nonProgressStopTriggered =
+    evidence.materiallyEquivalentFailureOrApproachWithoutNewEvidence
+    || evidence.investigationBeyondTaskContract;
 
   if (evidence.materiallyEquivalentFailureOrApproachWithoutNewEvidence) {
     reasons.push('materially equivalent failures or approaches are repeating without new evidence');
@@ -22,16 +30,27 @@ export function assessNonProgress(evidence: NonProgressEvidence): NonProgressAss
   if (evidence.investigationBeyondTaskContract) {
     reasons.push('investigation has moved beyond the settled task contract');
   }
-  if (!evidence.concreteNewEvidenceOrHypothesisPath) {
+  if (contradictoryEvidence) {
+    reasons.push('non-progress evidence is contradictory and cannot establish a safe continuation');
+  }
+  if (nonProgressStopTriggered && !evidence.concreteNewEvidenceOrHypothesisPath) {
     reasons.push('no concrete new evidence or hypothesis path is available');
   }
-  if (!evidence.taskRemainsBounded) {
+  if (nonProgressStopTriggered && !evidence.taskRemainsBounded) {
     reasons.push('the continuation path is not bounded by the task contract');
   }
 
+  const continuationPermitted = !nonProgressStopTriggered || (
+    !contradictoryEvidence
+    && evidence.concreteNewEvidenceOrHypothesisPath
+    && evidence.taskRemainsBounded
+  );
+
   return {
-    decision: reasons.length === 0 ? 'continue' : 'reselect_execution_profile',
+    decision: continuationPermitted ? 'continue' : 'reselect_execution_profile',
     reasons,
+    nonProgressStopTriggered,
+    continuationPermitted,
     scopeAndAuthorityUnchanged: true,
   };
 }
@@ -141,8 +160,10 @@ export function assessBatchMergeItem(
   }
   if (!evidence.eligible) reasons.push('the item is not currently eligible');
   if (!evidence.immediatePreMergeGatePassed) reasons.push('the immediate pre-merge gate did not pass');
-  if (!evidence.priorItemsMergedAndConfirmed) reasons.push('prior items were not merged and confirmed serially');
-  if (!evidence.postMergeFreshnessFanOutComplete) {
+  if (itemIndex > 0 && !evidence.priorItemsMergedAndConfirmed) {
+    reasons.push('prior items were not merged and confirmed serially');
+  }
+  if (itemIndex > 0 && !evidence.postMergeFreshnessFanOutComplete) {
     reasons.push('the preceding post-merge freshness fan-out is incomplete');
   }
 

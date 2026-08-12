@@ -2,7 +2,6 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, relative, resolve } from 'node:path';
 
 const SKIPPED_DIRECTORIES = new Set(['.git', 'node_modules', 'dist', 'coverage']);
-const SKIPPED_FILES = new Set(['.git']);
 const TEXT_EXTENSIONS = new Set([
   '.cjs', '.css', '.html', '.js', '.json', '.jsx', '.md', '.mjs', '.mts',
   '.sh', '.ts', '.tsx', '.txt', '.yaml', '.yml'
@@ -47,7 +46,7 @@ export function inspectTree(root) {
       } else if (stats.isDirectory()) {
         if (!SKIPPED_DIRECTORIES.has(entry)) walk(full);
       } else if (stats.isFile()) {
-        if (!SKIPPED_FILES.has(rel)) files.push(full);
+        files.push(full);
       } else {
         findings.push({ path: rel, reason: 'unsupported filesystem entry' });
       }

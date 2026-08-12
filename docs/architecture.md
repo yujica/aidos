@@ -149,19 +149,26 @@ full immediate pre-merge gate
 
 Before each merge, the next item's current head, eligibility, checks, review,
 mergeability, dependencies, scope, and applicable human decisions are read
-again. A substantive change invalidates that item's approval. Failure or
-incomplete evidence stops the sequence; it does not authorize skipping or
-reordering. `assessBatchMergeItem` checks the exact-item, exact-head, and serial
+again. The first item has no preceding merge, so it has no preceding fan-out
+requirement. Every later item requires the preceding item to have been merged
+and confirmed and its post-merge freshness fan-out to have completed. A
+substantive change invalidates that item's approval. Failure or incomplete
+evidence stops the sequence; it does not authorize skipping or reordering.
+`assessBatchMergeItem` checks the exact-item, exact-head, and serial
 preconditions only. It is not a merge executor.
 
 ## Non-progress contract
 
 An implementation or reasoning worker stops when materially equivalent failures
 or approaches repeat without new evidence, or when investigation would continue
-beyond the settled task contract. The task returns to the coordinator for
-execution-profile, model, or tool reselection. Continuation is permitted only
-with a concrete new evidence or hypothesis path that remains bounded by the same
-task contract.
+beyond the settled task contract. Ordinary bounded progress does not need a new
+recovery hypothesis. Once a stop condition occurs, continuation is permitted
+only with a concrete new evidence or hypothesis path that remains bounded by the
+same task contract; otherwise the task returns to the coordinator for
+execution-profile, model, or tool reselection. Contradictory stop and
+continuation evidence, such as simultaneously claiming that investigation is
+outside the task contract and that the continuation remains within it, fails
+closed to reselection.
 
 This is an evidence rule, not a fixed retry-count policy. Reselection cannot
 expand scope, capability, or authority. External benchmark or cost claims may

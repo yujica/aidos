@@ -20,15 +20,32 @@ const positiveFreshnessEvidence: FreshnessEvidence = {
   mergeability: 'supports_fresh',
 };
 
-test('continues only with a concrete bounded new path', () => {
+test('allows ordinary bounded progress without requiring a new recovery path', () => {
   const result = assessNonProgress({
     materiallyEquivalentFailureOrApproachWithoutNewEvidence: false,
+    investigationBeyondTaskContract: false,
+    concreteNewEvidenceOrHypothesisPath: false,
+    taskRemainsBounded: true,
+  });
+
+  assert.equal(result.decision, 'continue');
+  assert.equal(result.nonProgressStopTriggered, false);
+  assert.equal(result.continuationPermitted, true);
+  assert.deepEqual(result.reasons, []);
+  assert.equal(result.scopeAndAuthorityUnchanged, true);
+});
+
+test('allows continuation after a stop only with a concrete bounded new path', () => {
+  const result = assessNonProgress({
+    materiallyEquivalentFailureOrApproachWithoutNewEvidence: true,
     investigationBeyondTaskContract: false,
     concreteNewEvidenceOrHypothesisPath: true,
     taskRemainsBounded: true,
   });
 
   assert.equal(result.decision, 'continue');
+  assert.equal(result.nonProgressStopTriggered, true);
+  assert.equal(result.continuationPermitted, true);
   assert.equal(result.scopeAndAuthorityUnchanged, true);
 });
 
@@ -42,6 +59,8 @@ test('reselects on equivalent repetition without encoding a retry count', () => 
 
   assert.equal(result.decision, 'reselect_execution_profile');
   assert.match(result.reasons.join(' '), /equivalent failures or approaches/);
+  assert.equal(result.nonProgressStopTriggered, true);
+  assert.equal(result.continuationPermitted, false);
   assert.equal(result.scopeAndAuthorityUnchanged, true);
 });
 
@@ -54,6 +73,20 @@ test('reselects when investigation leaves the settled task contract', () => {
   });
 
   assert.equal(result.decision, 'reselect_execution_profile');
+});
+
+test('fails closed for contradictory non-progress evidence', () => {
+  const result = assessNonProgress({
+    materiallyEquivalentFailureOrApproachWithoutNewEvidence: false,
+    investigationBeyondTaskContract: true,
+    concreteNewEvidenceOrHypothesisPath: true,
+    taskRemainsBounded: true,
+  });
+
+  assert.equal(result.decision, 'reselect_execution_profile');
+  assert.equal(result.continuationPermitted, false);
+  assert.match(result.reasons.join(' '), /contradictory/);
+  assert.equal(result.scopeAndAuthorityUnchanged, true);
 });
 
 test('freshness requires positive evidence for every live dimension', () => {
@@ -107,10 +140,34 @@ function batchEvidence(overrides: Partial<BatchItemEvidence> = {}): BatchItemEvi
   };
 }
 
+test('authorizes the first batch item without a preceding fan-out', () => {
+  const result = assessBatchMergeItem(authorization, 0, batchEvidence({
+    pullRequest: 41,
+    currentHeadSha: 'head-41',
+    priorItemsMergedAndConfirmed: false,
+    postMergeFreshnessFanOutComplete: false,
+  }));
+
+  assert.equal(result.authorized, true);
+  assert.equal(result.authority, 'merge_enumerated_item_only');
+});
+
 test('authorizes only the exact next batch item after serial gates', () => {
   const result = assessBatchMergeItem(authorization, 1, batchEvidence());
   assert.equal(result.authorized, true);
   assert.equal(result.authority, 'merge_enumerated_item_only');
+});
+
+test('rejects a later batch item when the preceding freshness fan-out is incomplete', () => {
+  const result = assessBatchMergeItem(
+    authorization,
+    1,
+    batchEvidence({ postMergeFreshnessFanOutComplete: false }),
+  );
+
+  assert.equal(result.authorized, false);
+  assert.equal(result.authority, 'none');
+  assert.match(result.reasons.join(' '), /preceding post-merge freshness fan-out/);
 });
 
 test('batch authorization fails closed for order, head, change, eligibility, and serial gates', () => {
@@ -122,7 +179,6 @@ test('batch authorization fails closed for order, head, change, eligibility, and
     assessBatchMergeItem(authorization, 1, batchEvidence({ eligible: false })),
     assessBatchMergeItem(authorization, 1, batchEvidence({ immediatePreMergeGatePassed: false })),
     assessBatchMergeItem(authorization, 1, batchEvidence({ priorItemsMergedAndConfirmed: false })),
-    assessBatchMergeItem(authorization, 1, batchEvidence({ postMergeFreshnessFanOutComplete: false })),
     assessBatchMergeItem(authorization, 2, batchEvidence()),
   ];
 

@@ -19,17 +19,6 @@ test('passes neutral content', () => {
   }
 });
 
-test('ignores Git metadata files used by linked worktrees', () => {
-  const root = fixture();
-  try {
-    writeFileSync(join(root, '.git'), 'gitdir: /neutral/worktree/metadata\n');
-    writeFileSync(join(root, 'README.md'), '# Sample\nNeutral content.\n');
-    assert.deepEqual(scanTree(root), []);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
 test('detects a private denylist value', () => {
   const root = fixture();
   try {
