@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Add a vendor-neutral non-progress stop and execution-profile reselection contract.
 - Require positive, live, fail-closed sibling freshness evidence after every merge.
