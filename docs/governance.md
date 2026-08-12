@@ -26,6 +26,9 @@ This invariant reduces duplicate work, conflicting patches, and ambiguous accoun
 
 Model quality does not grant permission. Every actor receives an explicit capability set. A strong model with read-only authority remains read-only.
 
+Execution-profile, model, or tool reselection also preserves the original task
+scope and capability set. It is an execution choice, never an authority grant.
+
 ## Licensing and publication authority
 
 The public repository maintainer, using the public identity `yujica`, is the
@@ -46,6 +49,20 @@ Typical human approval gates include:
 - product behavior decisions;
 - task-scope expansion;
 - branch deletion or irreversible cleanup.
+
+Merge approval is per pull request by default. A human may instead grant one
+bounded batch-merge authorization only by naming the exact ordered pull-request
+set and approved head for each item. That authorization grants merge authority
+only for those enumerated items in that order. It grants no deployment, release,
+data, credential, infrastructure, scope, schema, migration, product, cleanup, or
+other consequential authority.
+
+Batch execution is serial, never parallel. Immediately before each item, the
+operator runs the complete merge gate against live evidence. The operator then
+merges one item, confirms the result, and completes the post-merge freshness
+fan-out before considering the next. Reordering, an ineligible item, incomplete
+evidence, or a substantive change to an item stops the batch and invalidates the
+affected approval rather than widening it.
 
 ## Review contract
 
@@ -68,6 +85,13 @@ Stop and ask for a decision when:
 - credentials, deployment, or live data access would be required;
 - review is not converging and additional complexity is accumulating;
 - the actor lacks the required capability.
+
+Also stop and return the task to the coordinator for execution-profile/model/tool
+reselection when materially equivalent failures or approaches repeat without new
+evidence, or investigation would run beyond the settled task contract. Continue
+only with a concrete, bounded new evidence or hypothesis path. No fixed retry
+count is normative, and external benchmark or cost claims are not project
+performance evidence unless the project verifies them.
 
 Stopping is a correct state transition, not a failed run.
 

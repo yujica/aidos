@@ -12,7 +12,7 @@ It treats development orchestration as a small operating system:
 
 ## Status
 
-AIDOS is an early public reference implementation. The current release provides documentation, a deterministic read-only classifier, a Markdown report CLI, tests, and a publication leak scanner. It is not an autonomous merge or deployment service.
+AIDOS is an early public reference implementation. The current release provides documentation, a deterministic read-only classifier and orchestration contract helpers, a Markdown report CLI, tests, and a publication leak scanner. It is not an autonomous merge or deployment service.
 
 ## Core flow
 
@@ -79,6 +79,14 @@ AIDOS does not:
 4. Unstable facts are refreshed before state-changing actions.
 5. Consequential operations stop at a named human approval gate.
 6. Read-only observation and write authority are separate capabilities.
+
+Workers that repeat materially equivalent attempts without new evidence, or that
+move beyond a settled task contract, stop and return control to the coordinator.
+Changing an execution profile, model, or tool never changes task scope or
+authority. In a multi-pull-request portfolio, every merge triggers a fail-closed
+freshness re-evaluation of each remaining active/Ready sibling. Human merge
+approval remains per pull request unless a human approves one exact, ordered,
+bounded batch under the serial contract in `docs/governance.md`.
 
 Readiness additionally requires an explicitly complete check snapshot. Required
 checks pass only with `status: "completed"` and `conclusion: "success"`;
