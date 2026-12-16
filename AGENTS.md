@@ -10,7 +10,6 @@ Prefer simple designs and explicit state-machine invariants. Seek counterexample
 
 Use the documented verification commands for affected behavior and keep implementation and independent review appropriately separate.
 
-## Mac mini の RDC 接続でブラウザを使う場合（Cua Driver を含む）
+## Browser tabs on Mac mini via RDC (including Cua Driver)
 
-全サービス共通。接続・再接続のたびに、URL を開く前に許可されたブラウザの全ウィンドウと既存タブを確認する。対象サービス・アカウント・作業権限が一致するログイン済みタブを優先して再利用する。未保存の入力や他の作業を妨げない。確認できない場合は再確認し、不明のまま新規タブを開かない。
-再利用できるタブがないと確認した場合だけ、許可範囲内で新規タブを開く。終了時は今回追加した不要なタブだけを閉じ、既存のログイン済みタブが残っていることを確認する。専用テスト環境の隔離と既存の操作制限を守る。
+For every service, on each connection or reconnection inspect existing tabs in all authorized browser windows before opening any URL. Prefer a signed-in tab for the correct service and account that is safe to reuse. Protect unsaved edits and other work. If inventory is uncertain, check again. Open a new tab only when authorized and no suitable tab is available. Close only unnecessary tabs created by this task and verify pre-existing signed-in tabs remain. Preserve test isolation and existing permissions.
